@@ -1,426 +1,381 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase } from "@/lib/supabase";
 
-type SearchResult = {
-  id: number;
-  title: string;
-  korean_title: string;
-  poster_path: string;
-  release_date: string;
-  total_episodes: number;
-  tmdb_rating: number;
-  overview: string;
-  genres: string[];
-};
-
-const demoDramas: SearchResult[] = [
+const STATUS_OPTIONS = [
+  
   {
-    id: 209972,
-    title: "Queen of Tears",
-    korean_title: "눈물의 여왕",
-    poster_path:
-      "/3x8GHyMTMsuXVX8pZ1OhUUHgOBx.jpg",
-    release_date: "2024-03-09",
-    total_episodes: 16,
-    tmdb_rating: 8.3,
-    overview:
-      "A story about a married couple facing a crisis in their relationship.",
-    genres: ["Romance", "Drama", "Comedy"],
+    value: "WATCHING",
+    label: "WATCHING",
   },
   {
-    id: 230923,
-    title: "Lovely Runner",
-    korean_title: "선재 업고 튀어",
-    poster_path:
-      "/9gEp7Rs43Fi3eEEBsIMc8xGewNp.jpg",
-    release_date: "2024-04-08",
-    total_episodes: 16,
-    tmdb_rating: 8.6,
-    overview:
-      "A woman travels back in time to change the fate of the celebrity she loves.",
-    genres: ["Romance", "Drama", "Fantasy"],
+    value: "COMPLETED",
+    label: "COMPLETED",
   },
 ];
-
-function posterUrl(path: string) {
-  if (path.startsWith("http")) return path;
-
-  return `https://image.tmdb.org/t/p/w342${path}`;
-}
 
 export default function AddDramaPage() {
   const router = useRouter();
 
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<SearchResult | null>(null);
-
-  const [status, setStatus] = useState("WATCHING");
-  const [currentEpisode, setCurrentEpisode] = useState(0);
-  const [myRating, setMyRating] = useState("");
-  const [notes, setNotes] = useState("");
+  const [form, setForm] = useState({
+    title: "",
+    korean_title: "",
+    tmdb_id: "",
+    poster_path: "",
+    release_date: "",
+    total_episodes: "",
+    genres: "",
+    tmdb_rating: "",
+    current_episode: "0",
+    status: "WATCHING",
+  });
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
 
-  const results =
-    query.trim().length > 0
-      ? demoDramas.filter((drama) =>
-          drama.title
-            .toLowerCase()
-            .includes(query.toLowerCase())
-        )
-      : [];
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
+    const { name, value } = e.target;
 
-  async function addDrama() {
-    if (!selected) return;
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!form.title.trim()) {
+      alert("Title wajib diisi.");
+      return;
+    }
 
     setSaving(true);
-    setError("");
 
     try {
-      // Cek duplicate berdasarkan TMDB ID
-      const { data: existing, error: checkError } =
-        await supabase
-          .from("dramas")
-          .select("id, title")
-          .eq("tmdb_id", selected.id)
-          .maybeSingle();
+      const { error } = await supabase.from("dramas").insert({
+        title: form.title.trim(),
 
-      if (checkError) {
-        throw checkError;
-      }
+        korean_title: form.korean_title.trim() || null,
 
-      if (existing) {
-        setError(
-          `"${existing.title}" sudah ada di journal kamu.`
-        );
-        setSaving(false);
+        tmdb_id: form.tmdb_id
+          ? Number(form.tmdb_id)
+          : null,
+
+        poster_path: form.poster_path.trim() || null,
+
+        release_date: form.release_date || null,
+
+        total_episodes: form.total_episodes
+          ? Number(form.total_episodes)
+          : null,
+
+        genres: form.genres
+          ? form.genres
+              .split(",")
+              .map((genre) => genre.trim())
+              .filter(Boolean)
+          : [],
+
+        tmdb_rating: form.tmdb_rating
+          ? Number(form.tmdb_rating)
+          : null,
+
+        current_episode: form.current_episode
+          ? Number(form.current_episode)
+          : 0,
+
+        // PENTING:
+        // Database menggunakan PLAN_TO_WATCH,
+        // bukan "PLAN TO WATCH"
+        status: form.status,
+      });
+
+      if (error) {
+        console.error("Supabase insert error:", error);
+
+        alert(`Gagal menyimpan drama:\n${error.message}`);
+
         return;
       }
 
-      const { error: insertError } = await supabase
-        .from("dramas")
-        .insert({
-          tmdb_id: selected.id,
-          title: selected.title,
-          korean_title: selected.korean_title,
-          poster_path: selected.poster_path,
-          overview: selected.overview,
-          release_date: selected.release_date,
-          genres: selected.genres,
-          total_episodes: selected.total_episodes,
-          tmdb_rating: selected.tmdb_rating,
-          status,
-          current_episode: currentEpisode,
-          my_rating:
-            myRating.trim() === ""
-              ? null
-              : Number(myRating),
-          notes: notes.trim() || null,
-        });
-
-      if (insertError) {
-        throw insertError;
-      }
+      alert("Drama berhasil ditambahkan!");
 
       router.push("/");
       router.refresh();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Gagal menambahkan drama."
-      );
+    } catch (error) {
+      console.error(error);
+
+      alert("Terjadi kesalahan saat menyimpan drama.");
     } finally {
       setSaving(false);
     }
-  }
+  };
 
   return (
     <main className="min-h-screen bg-black text-white">
-      <div className="mx-auto max-w-5xl px-6 py-14">
+      <div className="mx-auto max-w-4xl px-6 py-12">
+        <div className="mb-10">
+          <p className="mb-2 text-xs uppercase tracking-[0.3em] text-zinc-500">
+            My K-Drama Journal
+          </p>
 
-        {/* HEADER */}
+          <h1 className="text-4xl font-bold">
+            Add Drama
+          </h1>
 
-        <div className="mb-10 flex items-center justify-between">
+          <p className="mt-2 text-zinc-400">
+            Tambahkan drama baru ke journal kamu.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 rounded-3xl border border-zinc-800 bg-zinc-950 p-8"
+        >
+          {/* TITLE */}
           <div>
-            <p className="text-xs tracking-[0.35em] text-zinc-600">
-              MY K-DRAMA JOURNAL
-            </p>
+            <label
+              htmlFor="title"
+              className="mb-2 block text-sm text-zinc-300"
+            >
+              Title *
+            </label>
 
-            <h1 className="mt-3 text-4xl font-semibold">
-              Add Drama
-            </h1>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Twinkling Watermelon"
+              required
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none transition focus:border-white"
+            />
           </div>
 
-          <button
-            onClick={() => router.push("/")}
-            className="rounded-xl border border-zinc-800 px-4 py-2 text-sm text-zinc-500 transition hover:border-zinc-600 hover:text-white"
-          >
-            ← Back
-          </button>
-        </div>
-
-        {/* SEARCH */}
-
-        <div className="mb-8">
-          <label className="mb-3 block text-sm text-zinc-500">
-            Search drama
-          </label>
-
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelected(null);
-            }}
-            placeholder="Contoh: Queen of Tears"
-            className="h-14 w-full rounded-2xl border border-zinc-800 bg-zinc-950 px-5 text-sm outline-none placeholder:text-zinc-700 focus:border-zinc-600"
-          />
-        </div>
-
-        {/* SEARCH RESULTS */}
-
-        {results.length > 0 && !selected && (
-          <div className="mb-10 space-y-3">
-
-            <p className="text-xs text-zinc-600">
-              Search results
-            </p>
-
-            {results.map((drama) => (
-              <button
-                key={drama.id}
-                onClick={() => setSelected(drama)}
-                className="flex w-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 text-left transition hover:border-zinc-600"
+          {/* KOREAN TITLE + TMDB ID */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="korean_title"
+                className="mb-2 block text-sm text-zinc-300"
               >
-                <img
-                  src={posterUrl(drama.poster_path)}
-                  alt={drama.title}
-                  className="h-32 w-22 object-cover"
-                />
+                Korean Title
+              </label>
 
-                <div className="p-5">
-                  <h2 className="text-lg font-semibold">
-                    {drama.title}
-                  </h2>
+              <input
+                id="korean_title"
+                name="korean_title"
+                type="text"
+                value={form.korean_title}
+                onChange={handleChange}
+                placeholder="반짝이는 워터멜론"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
+            </div>
 
-                  <p className="mt-1 text-sm text-zinc-600">
-                    {drama.korean_title}
-                  </p>
+            <div>
+              <label
+                htmlFor="tmdb_id"
+                className="mb-2 block text-sm text-zinc-300"
+              >
+                TMDB ID
+              </label>
 
-                  <div className="mt-4 flex gap-4 text-xs text-zinc-500">
-                    <span>
-                      {drama.release_date.slice(0, 4)}
-                    </span>
-
-                    <span>
-                      ⭐ {drama.tmdb_rating}
-                    </span>
-
-                    <span>
-                      {drama.total_episodes} Episodes
-                    </span>
-                  </div>
-                </div>
-              </button>
-            ))}
-
-          </div>
-        )}
-
-        {/* SELECTED DRAMA */}
-
-        {selected && (
-          <div className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950">
-
-            <div className="flex flex-col md:flex-row">
-
-              {/* POSTER */}
-
-              <div className="w-full md:w-64 shrink-0 bg-zinc-900">
-                <img
-                  src={posterUrl(selected.poster_path)}
-                  alt={selected.title}
-                  className="h-full min-h-[380px] w-full object-cover"
-                />
-              </div>
-
-              {/* INFO */}
-
-              <div className="flex-1 p-8">
-
-                <div className="mb-8">
-                  <p className="text-xs tracking-widest text-zinc-600">
-                    SELECTED DRAMA
-                  </p>
-
-                  <h2 className="mt-3 text-3xl font-semibold">
-                    {selected.title}
-                  </h2>
-
-                  <p className="mt-1 text-zinc-600">
-                    {selected.korean_title}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {selected.genres.map((genre) => (
-                      <span
-                        key={genre}
-                        className="rounded-full border border-zinc-800 px-3 py-1 text-xs text-zinc-500"
-                      >
-                        {genre}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <p className="mb-8 text-sm leading-7 text-zinc-500">
-                  {selected.overview}
-                </p>
-
-                <div className="mb-8 grid grid-cols-2 gap-6">
-
-                  <div>
-                    <p className="text-xs text-zinc-600">
-                      TMDB Rating
-                    </p>
-
-                    <p className="mt-1 text-lg">
-                      ⭐ {selected.tmdb_rating}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-zinc-600">
-                      Episodes
-                    </p>
-
-                    <p className="mt-1 text-lg">
-                      {selected.total_episodes}
-                    </p>
-                  </div>
-
-                </div>
-
-                {/* PERSONAL DATA */}
-
-                <div className="border-t border-zinc-900 pt-7">
-
-                  <p className="mb-5 text-xs tracking-widest text-zinc-600">
-                    MY JOURNAL
-                  </p>
-
-                  <div className="grid gap-5 md:grid-cols-3">
-
-                    <div>
-                      <label className="text-xs text-zinc-600">
-                        Status
-                      </label>
-
-                      <select
-                        value={status}
-                        onChange={(e) =>
-                          setStatus(e.target.value)
-                        }
-                        className="mt-2 h-11 w-full rounded-xl border border-zinc-800 bg-black px-3 text-sm outline-none"
-                      >
-                        <option value="WATCHING">
-                          Watching
-                        </option>
-
-                        <option value="COMPLETED">
-                          Completed
-                        </option>
-
-                        <option value="PLAN_TO_WATCH">
-                          Plan to Watch
-                        </option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-zinc-600">
-                        Current Episode
-                      </label>
-
-                      <input
-                        type="number"
-                        min={0}
-                        max={selected.total_episodes}
-                        value={currentEpisode}
-                        onChange={(e) =>
-                          setCurrentEpisode(
-                            Number(e.target.value)
-                          )
-                        }
-                        className="mt-2 h-11 w-full rounded-xl border border-zinc-800 bg-black px-3 text-sm outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-zinc-600">
-                        My Rating
-                      </label>
-
-                      <input
-                        type="number"
-                        min={0}
-                        max={10}
-                        step={0.1}
-                        value={myRating}
-                        onChange={(e) =>
-                          setMyRating(e.target.value)
-                        }
-                        placeholder="0 - 10"
-                        className="mt-2 h-11 w-full rounded-xl border border-zinc-800 bg-black px-3 text-sm outline-none placeholder:text-zinc-700"
-                      />
-                    </div>
-
-                  </div>
-
-                  <div className="mt-5">
-                    <label className="text-xs text-zinc-600">
-                      Notes
-                    </label>
-
-                    <textarea
-                      value={notes}
-                      onChange={(e) =>
-                        setNotes(e.target.value)
-                      }
-                      placeholder="Tambahkan catatan..."
-                      rows={4}
-                      className="mt-2 w-full resize-none rounded-xl border border-zinc-800 bg-black p-4 text-sm outline-none placeholder:text-zinc-700"
-                    />
-                  </div>
-
-                  {error && (
-                    <div className="mt-5 rounded-xl border border-red-900/50 bg-red-950/20 p-4 text-sm text-red-400">
-                      {error}
-                    </div>
-                  )}
-
-                  <button
-                    onClick={addDrama}
-                    disabled={saving}
-                    className="mt-6 w-full rounded-xl bg-white py-4 text-sm font-medium text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {saving
-                      ? "Adding..."
-                      : "Add to Journal"}
-                  </button>
-
-                </div>
-
-              </div>
+              <input
+                id="tmdb_id"
+                name="tmdb_id"
+                type="number"
+                value={form.tmdb_id}
+                onChange={handleChange}
+                placeholder="123456"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
             </div>
           </div>
-        )}
 
+          {/* POSTER */}
+          <div>
+            <label
+              htmlFor="poster_path"
+              className="mb-2 block text-sm text-zinc-300"
+            >
+              Poster URL / Path
+            </label>
+
+            <input
+              id="poster_path"
+              name="poster_path"
+              type="text"
+              value={form.poster_path}
+              onChange={handleChange}
+              placeholder="https://..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+            />
+          </div>
+
+          {/* RELEASE DATE + EPISODES */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="release_date"
+                className="mb-2 block text-sm text-zinc-300"
+              >
+                Release Date
+              </label>
+
+              <input
+                id="release_date"
+                name="release_date"
+                type="date"
+                value={form.release_date}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="total_episodes"
+                className="mb-2 block text-sm text-zinc-300"
+              >
+                Total Episodes
+              </label>
+
+              <input
+                id="total_episodes"
+                name="total_episodes"
+                type="number"
+                min="0"
+                value={form.total_episodes}
+                onChange={handleChange}
+                placeholder="16"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
+            </div>
+          </div>
+
+          {/* GENRES */}
+          <div>
+            <label
+              htmlFor="genres"
+              className="mb-2 block text-sm text-zinc-300"
+            >
+              Genres
+            </label>
+
+            <input
+              id="genres"
+              name="genres"
+              type="text"
+              value={form.genres}
+              onChange={handleChange}
+              placeholder="Romance, Drama, Fantasy"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+            />
+
+            <p className="mt-2 text-xs text-zinc-500">
+              Pisahkan genre menggunakan koma.
+            </p>
+          </div>
+
+          {/* RATING + CURRENT EPISODE */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="tmdb_rating"
+                className="mb-2 block text-sm text-zinc-300"
+              >
+                TMDB Rating
+              </label>
+
+              <input
+                id="tmdb_rating"
+                name="tmdb_rating"
+                type="number"
+                min="0"
+                max="10"
+                step="0.1"
+                value={form.tmdb_rating}
+                onChange={handleChange}
+                placeholder="8.2"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="current_episode"
+                className="mb-2 block text-sm text-zinc-300"
+              >
+                Current Episode
+              </label>
+
+              <input
+                id="current_episode"
+                name="current_episode"
+                type="number"
+                min="0"
+                value={form.current_episode}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+              />
+            </div>
+          </div>
+
+          {/* STATUS */}
+          <div>
+            <label
+              htmlFor="status"
+              className="mb-2 block text-sm text-zinc-300"
+            >
+              Status
+            </label>
+
+            <select
+              id="status"
+              name="status"
+              value={form.status}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-white"
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BUTTONS */}
+          <div className="flex gap-4 border-t border-zinc-800 pt-6">
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              disabled={saving}
+              className="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 rounded-xl bg-white px-6 py-3 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? "Saving..." : "Save Drama"}
+            </button>
+          </div>
+        </form>
       </div>
     </main>
   );

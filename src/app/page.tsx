@@ -840,8 +840,12 @@ export default function Home() {
         <aside className="hidden w-[245px] shrink-0 border-r border-white/[0.07] px-6 py-8 lg:flex lg:flex-col">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 text-xl shadow-[0_0_30px_rgba(244,114,182,0.15)]">
-                ♡
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 shadow-[0_0_30px_rgba(244,114,182,0.15)]">
+                <img
+                  src="/logo.png"
+                  alt="My K-Drama Journal"
+                  className="h-full w-full object-contain p-1"
+                />
               </div>
               <div>
                 <div className="text-[13px] font-bold tracking-[0.08em]">MY K-DRAMA</div>
@@ -905,9 +909,18 @@ export default function Home() {
         <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:px-12 lg:py-10">
           {/* MOBILE BRAND */}
           <div className="mb-6 flex items-center justify-between lg:hidden">
-            <div>
-              <div className="text-[10px] font-semibold tracking-[0.3em] text-white/40">MY K-DRAMA</div>
-              <div className="text-lg font-semibold text-fuchsia-300">JOURNAL</div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 shadow-[0_0_25px_rgba(244,114,182,0.12)]">
+                <img
+                  src="/logo.png"
+                  alt="My K-Drama Journal"
+                  className="h-full w-full object-contain p-1"
+                />
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold tracking-[0.3em] text-white/40">MY K-DRAMA</div>
+                <div className="text-lg font-semibold text-fuchsia-300">JOURNAL</div>
+              </div>
             </div>
             <button type="button" onClick={openAddModal} className="rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.25)]">+ Add</button>
           </div>

@@ -1367,8 +1367,119 @@ export default function Home() {
         <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 md:px-10 lg:px-12 lg:py-9">
           {/* HERO */}
           <section id="dashboard" className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-fuchsia-500/[0.04] px-5 py-6 shadow-[0_20px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-9 lg:px-10">
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-[62%] bg-[radial-gradient(ellipse_at_center,rgba(192,70,210,0.28),transparent_65%)]" />
-            <div className="pointer-events-none absolute bottom-0 right-[6%] h-24 w-36 opacity-30 [clip-path:polygon(0_100%,0_70%,12%_70%,12%_55%,20%_55%,20%_78%,30%_78%,30%_40%,38%_40%,38%_65%,48%_65%,48%_25%,56%_25%,56%_72%,68%_72%,68%_48%,77%_48%,77%_65%,90%_65%,90%_35%,100%_35%,100%_100%)] bg-gradient-to-t from-fuchsia-300/70 to-violet-300/10 sm:h-28 sm:w-44" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-[68%] bg-[radial-gradient(ellipse_at_68%_45%,rgba(217,70,239,0.28),transparent_65%)]" />
+
+            {/* NAMSAN TOWER (N SEOUL TOWER) SILHOUETTE */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 420 220"
+              preserveAspectRatio="xMaxYMax slice"
+              className="pointer-events-none absolute bottom-0 right-0 h-full w-[68%] opacity-75 sm:w-[56%] lg:w-[48%]"
+            >
+              <defs>
+                <linearGradient id="namsanTowerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f9a8d4" stopOpacity="0.9" />
+                  <stop offset="35%" stopColor="#c084fc" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#2e1065" stopOpacity="0.25" />
+                </linearGradient>
+                <linearGradient id="namsanHillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#581c87" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#0b0614" stopOpacity="0.95" />
+                </linearGradient>
+                <radialGradient id="namsanDeckGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#f472b6" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="namsanFade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#0b0614" stopOpacity="1" />
+                  <stop offset="28%" stopColor="#0b0614" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+
+              {/* Soft stars */}
+              <circle cx="150" cy="36" r="1.1" fill="#f5d0fe" opacity="0.6" />
+              <circle cx="195" cy="22" r="1.4" fill="#fdf4ff" opacity="0.7" />
+              <circle cx="242" cy="48" r="1" fill="#f9a8d4" opacity="0.55" />
+              <circle cx="356" cy="32" r="1.3" fill="#fdf4ff" opacity="0.65" />
+              <circle cx="390" cy="58" r="1" fill="#e9d5ff" opacity="0.5" />
+              <circle cx="122" cy="70" r="0.9" fill="#e9d5ff" opacity="0.45" />
+
+              {/* Crescent moon */}
+              <path
+                d="M342 36a14 14 0 1 0 15 19a11 11 0 1 1-15-19z"
+                fill="#fae8ff"
+                opacity="0.32"
+              />
+
+              {/* Observation deck pink aura */}
+              <circle cx="288" cy="86" r="34" fill="url(#namsanDeckGlow)" opacity="0.55" />
+
+              {/* Far hill */}
+              <path
+                d="M40 220 Q135 162 230 182 Q315 196 420 155 L420 220 Z"
+                fill="#3b0764"
+                opacity="0.35"
+              />
+
+              {/* N Seoul Tower */}
+              <g fill="url(#namsanTowerGrad)">
+                {/* Top beacon tip */}
+                <circle cx="288" cy="18" r="2.2" fill="#f9a8d4" />
+                {/* Antenna spire */}
+                <rect x="287" y="20" width="2" height="36" rx="1" />
+                <rect x="284.5" y="42" width="7" height="3" rx="1" />
+                <rect x="282" y="54" width="12" height="4" rx="1.5" />
+                {/* Upper observation cone */}
+                <polygon points="279,60 297,60 301,72 275,72" />
+                {/* Main observation deck */}
+                <rect x="268" y="72" width="40" height="10" rx="3" />
+                <rect x="272" y="82" width="32" height="6" rx="1.5" />
+                {/* Deck glowing windows */}
+                <rect x="273" y="75" width="5" height="3" rx="0.8" fill="#fdf2f8" opacity="0.75" />
+                <rect x="281" y="75" width="6" height="3" rx="0.8" fill="#fdf2f8" opacity="0.9" />
+                <rect x="290" y="75" width="6" height="3" rx="0.8" fill="#fdf2f8" opacity="0.8" />
+                <rect x="299" y="75" width="4" height="3" rx="0.8" fill="#fdf2f8" opacity="0.65" />
+                {/* Lower tapered deck collar */}
+                <polygon points="274,88 302,88 296,95 280,95" />
+                {/* Tower shaft */}
+                <polygon points="282.5,95 293.5,95 295,168 281,168" />
+                {/* Base pavilion */}
+                <rect x="264" y="160" width="48" height="14" rx="2.5" />
+                <rect x="256" y="168" width="64" height="10" rx="2" />
+              </g>
+
+              {/* Namsan mountain foreground hill */}
+              <path
+                d="M0 220 Q110 176 205 190 Q288 158 360 178 Q392 186 420 172 L420 220 Z"
+                fill="url(#namsanHillGrad)"
+              />
+
+              {/* Distant Seoul skyline silhouettes */}
+              <g fill="#1e1b4b" opacity="0.65">
+                <rect x="115" y="192" width="12" height="28" rx="1" />
+                <rect x="131" y="184" width="16" height="36" rx="1" />
+                <rect x="151" y="196" width="10" height="24" rx="1" />
+                <rect x="172" y="188" width="14" height="32" rx="1" />
+                <rect x="330" y="186" width="14" height="34" rx="1" />
+                <rect x="348" y="193" width="11" height="27" rx="1" />
+                <rect x="372" y="182" width="16" height="38" rx="1" />
+                <rect x="392" y="190" width="12" height="30" rx="1" />
+              </g>
+
+              {/* Tiny glowing city lights */}
+              <g fill="#f9a8d4" opacity="0.45">
+                <circle cx="136" cy="192" r="0.9" />
+                <circle cx="141" cy="198" r="0.8" />
+                <circle cx="178" cy="196" r="0.9" />
+                <circle cx="336" cy="194" r="0.9" />
+                <circle cx="379" cy="190" r="1" />
+                <circle cx="383" cy="198" r="0.8" />
+                <circle cx="397" cy="198" r="0.8" />
+              </g>
+
+              {/* Left soft fade so text stays super readable */}
+              <rect x="0" y="0" width="420" height="220" fill="url(#namsanFade)" />
+            </svg>
             <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-xl">
                 <p className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/80">MY K-DRAMA JOURNAL</p>

@@ -18,6 +18,7 @@ type Drama = {
   genres: string[] | string | null;
   tmdb_rating: number | null;
   status: string | null;
+  favorite_rank?: number | null;
 };
 
 type DramaForm = {
@@ -189,6 +190,15 @@ export default function Home() {
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] =
     useState<number | null>(null);
+
+  /*
+   * ========================================
+   * TOP 3 FAVORITE PICKER
+   * ========================================
+   */
+  const [pickingRank, setPickingRank] = useState<number | null>(null);
+  const [favSearch, setFavSearch] = useState("");
+  const [favSaving, setFavSaving] = useState(false);
 
   /*
    * ========================================
@@ -884,6 +894,96 @@ export default function Home() {
 
   /*
    * ========================================
+   * TOP 3 FAVORITE DRAMAS
+   * ========================================
+   */
+
+  const topDramasByRank = useMemo(() => {
+    const map = new Map<number, Drama>();
+    dramas.forEach((drama) => {
+      const rank = Number(drama.favorite_rank);
+      if (rank >= 1 && rank <= 3) {
+        map.set(rank, drama);
+      }
+    });
+    return map;
+  }, [dramas]);
+
+  const favCandidates = useMemo(() => {
+    const keyword = favSearch.trim().toLowerCase();
+    return [...dramas]
+      .filter((drama) => {
+        if (!keyword) return true;
+        return (
+          drama.title.toLowerCase().includes(keyword) ||
+          (drama.korean_title ?? "").toLowerCase().includes(keyword)
+        );
+      })
+      .sort((a, b) => Number(b.tmdb_rating ?? -1) - Number(a.tmdb_rating ?? -1));
+  }, [dramas, favSearch]);
+
+  async function assignFavoriteRank(rank: number, drama: Drama | null) {
+    if (!user || favSaving) return;
+
+    setFavSaving(true);
+    const previous = dramas;
+
+    // Optimistic update
+    setDramas((current) =>
+      current.map((item) => {
+        if (drama && item.id === drama.id) {
+          return { ...item, favorite_rank: rank };
+        }
+        if (Number(item.favorite_rank) === rank) {
+          return { ...item, favorite_rank: null };
+        }
+        return item;
+      })
+    );
+
+    try {
+      // Clear previous holder of this rank first (avoids unique constraint conflict)
+      const currentHolder = previous.find(
+        (item) => Number(item.favorite_rank) === rank
+      );
+
+      if (currentHolder && (!drama || currentHolder.id !== drama.id)) {
+        const { error: clearErr } = await supabase
+          .from("dramas")
+          .update({ favorite_rank: null })
+          .eq("id", currentHolder.id)
+          .eq("user_id", user.id);
+
+        if (clearErr) throw clearErr;
+      }
+
+      if (drama) {
+        const { error: setErr } = await supabase
+          .from("dramas")
+          .update({ favorite_rank: rank })
+          .eq("id", drama.id)
+          .eq("user_id", user.id);
+
+        if (setErr) throw setErr;
+      }
+
+      setPickingRank(null);
+      setFavSearch("");
+    } catch (error: any) {
+      console.error("Update top drama error:", error);
+      setDramas(previous);
+      alert(
+        `Gagal menyimpan Top ${rank}:\n${
+          error?.message ?? "Pastikan migrasi 003_top_dramas.sql sudah dijalankan."
+        }`
+      );
+    } finally {
+      setFavSaving(false);
+    }
+  }
+
+  /*
+   * ========================================
    * DELETE
    * ========================================
    */
@@ -1192,6 +1292,110 @@ export default function Home() {
                 <div className="mt-1 text-[10px] tracking-[0.14em] uppercase text-white/40">{stat.label}</div>
               </div>
             ))}
+          </section>
+
+          {/* TOP 3 FAVORITE DRAMAS */}
+          <section className="mt-5 rounded-[26px] border border-white/[0.08] bg-white/[0.025] p-4 backdrop-blur-sm sm:p-5">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-white sm:text-base">
+                  Top 3 Drama Favoritku{" "}
+                  <span className="text-amber-300">★</span>
+                </h2>
+                <p className="text-[11px] text-white/40">
+                  Pilih 3 drama terbaikmu — posternya juga tampil di Leaderboard.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => router.push("/leaderboard")}
+                className="rounded-xl border border-amber-300/25 bg-amber-400/10 px-3 py-1.5 text-[11px] font-medium text-amber-200 transition hover:bg-amber-400/20"
+              >
+                🏆 Lihat Leaderboard
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              {[1, 2, 3].map((rank) => {
+                const fav = topDramasByRank.get(rank);
+                const poster = getPosterUrl(fav?.poster_path);
+
+                return (
+                  <div
+                    key={rank}
+                    className={`group relative overflow-hidden rounded-2xl border transition ${
+                      fav
+                        ? "border-white/[0.1] bg-[#120b1b] hover:border-amber-300/35"
+                        : "border-dashed border-white/15 bg-white/[0.02] hover:border-fuchsia-300/35"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickingRank(rank);
+                        setFavSearch("");
+                      }}
+                      className="flex w-full items-center gap-2.5 p-2 text-left sm:gap-3.5 sm:p-3"
+                    >
+                      <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-xl bg-white/[0.04] sm:h-20 sm:w-14">
+                        {poster ? (
+                          <img
+                            src={poster}
+                            alt={fav?.title ?? `Top ${rank}`}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-sm text-white/25">
+                            +
+                          </div>
+                        )}
+                        <span
+                          className={`absolute left-1 top-1 rounded-md px-1.5 py-0.5 text-[8px] font-bold ${
+                            rank === 1
+                              ? "bg-amber-400 text-black"
+                              : rank === 2
+                              ? "bg-slate-200 text-black"
+                              : "bg-orange-300 text-black"
+                          }`}
+                        >
+                          #{rank}
+                        </span>
+                      </div>
+
+                      <div className="hidden min-w-0 flex-1 sm:block">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/80">
+                          Top #{rank}
+                        </div>
+                        <div className="mt-0.5 truncate text-sm font-semibold text-white">
+                          {fav ? fav.title : "Pilih drama"}
+                        </div>
+                        <div className="mt-0.5 truncate text-[11px] text-white/35">
+                          {fav
+                            ? fav.korean_title || `★ ${fav.tmdb_rating ?? "-"}`
+                            : "Klik untuk memilih"}
+                        </div>
+                      </div>
+                    </button>
+
+                    {fav && (
+                      <button
+                        type="button"
+                        onClick={() => assignFavoriteRank(rank, null)}
+                        title={`Hapus dari Top #${rank}`}
+                        aria-label={`Hapus ${fav.title} dari Top #${rank}`}
+                        className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-white/50 opacity-80 transition hover:bg-red-500/80 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+                      >
+                        ×
+                      </button>
+                    )}
+
+                    <div className="truncate px-2 pb-2 text-center text-[10px] font-medium text-white/75 sm:hidden">
+                      {fav ? fav.title : `Top #${rank}`}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           {/* SEARCH / FILTER */}
@@ -2098,6 +2302,106 @@ export default function Home() {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================
+          TOP 3 DRAMA PICKER MODAL
+      ======================================== */}
+
+      {pickingRank !== null && (
+        <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="flex max-h-[82vh] w-full max-w-[520px] flex-col overflow-hidden rounded-[28px] border border-white/[0.12] bg-[#110a1a] shadow-[0_25px_90px_rgba(0,0,0,0.65)]">
+            <div className="relative shrink-0 border-b border-white/[0.08] px-5 py-4 pr-14 sm:px-6">
+              <button
+                type="button"
+                onClick={() => {
+                  if (favSaving) return;
+                  setPickingRank(null);
+                  setFavSearch("");
+                }}
+                aria-label="Tutup"
+                className="absolute right-4 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-base text-white/50 transition hover:text-white"
+              >
+                ×
+              </button>
+              <div className="text-[10px] font-semibold tracking-[0.3em] text-amber-300/80">
+                TOP 3 FAVORIT
+              </div>
+              <h2 className="mt-1 text-lg font-semibold text-white">
+                Pilih Drama #{pickingRank}
+              </h2>
+            </div>
+
+            <div className="shrink-0 border-b border-white/[0.06] px-5 py-3 sm:px-6">
+              <input
+                value={favSearch}
+                onChange={(event) => setFavSearch(event.target.value)}
+                placeholder="Cari dari daftar drama kamu..."
+                className="input h-11"
+              />
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+              {favCandidates.length === 0 ? (
+                <div className="py-10 text-center text-xs text-white/40">
+                  Tidak ada drama yang cocok.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {favCandidates.map((drama) => {
+                    const poster = getPosterUrl(drama.poster_path);
+                    const existingRank = Number(drama.favorite_rank) || 0;
+                    const isCurrent = existingRank === pickingRank;
+
+                    return (
+                      <button
+                        key={drama.id}
+                        type="button"
+                        disabled={favSaving}
+                        onClick={() => assignFavoriteRank(pickingRank, drama)}
+                        className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition ${
+                          isCurrent
+                            ? "border-amber-300/45 bg-amber-400/10"
+                            : "border-white/[0.07] bg-white/[0.025] hover:border-fuchsia-300/35 hover:bg-white/[0.05]"
+                        }`}
+                      >
+                        <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-white/5">
+                          {poster ? (
+                            <img
+                              src={poster}
+                              alt={drama.title}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-[8px] text-white/25">
+                              N/A
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-semibold text-white">
+                            {drama.title}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-white/40">
+                            <span className="text-amber-300">
+                              ★ {drama.tmdb_rating ?? "-"}
+                            </span>
+                            <span>{drama.status ?? "WATCHING"}</span>
+                          </div>
+                        </div>
+                        {existingRank > 0 && (
+                          <span className="shrink-0 rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-bold text-amber-200">
+                            #{existingRank}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -7,6 +7,12 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { getDisplayUsername } from "@/lib/auth";
 
+type TopDramaItem = {
+  rank: number;
+  title: string;
+  poster_path: string | null;
+};
+
 type LeaderboardRow = {
   user_id: string;
   username: string;
@@ -14,7 +20,14 @@ type LeaderboardRow = {
   watching_count: number;
   total_dramas: number;
   avg_rating: number | null;
+  top_dramas?: TopDramaItem[];
 };
+
+function getPosterUrl(path: string | null | undefined) {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `https://image.tmdb.org/t/p/w300${path}`;
+}
 
 function getMedalStyle(rank: number) {
   if (rank === 1) {
@@ -118,6 +131,7 @@ export default function LeaderboardPage() {
               row.avg_rating !== null && row.avg_rating !== undefined
                 ? Number(row.avg_rating)
                 : null,
+            top_dramas: Array.isArray(row.top_dramas) ? row.top_dramas : [],
           }))
         );
       }
@@ -343,6 +357,41 @@ export default function LeaderboardPage() {
                           ★ {row.avg_rating ?? "-"}
                         </span>
                       </div>
+
+                      {/* TOP 3 POSTERS */}
+                      {row.top_dramas && row.top_dramas.length > 0 && (
+                        <div className="mt-4 grid w-full max-w-[230px] grid-cols-3 gap-2">
+                          {[1, 2, 3].map((slot) => {
+                            const fav = row.top_dramas?.find(
+                              (item) => Number(item.rank) === slot
+                            );
+                            const poster = getPosterUrl(fav?.poster_path);
+
+                            return (
+                              <div
+                                key={slot}
+                                title={fav?.title ?? `Top ${slot} kosong`}
+                                className="relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-black/30"
+                              >
+                                {poster ? (
+                                  <img
+                                    src={poster}
+                                    alt={fav?.title ?? `Top ${slot}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full items-center justify-center text-[9px] text-white/20">
+                                    #{slot}
+                                  </div>
+                                )}
+                                <span className="absolute left-1 top-1 rounded bg-black/70 px-1 py-0.5 text-[8px] font-bold text-amber-200">
+                                  #{slot}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </article>
                   );
                 })}
@@ -418,6 +467,38 @@ export default function LeaderboardPage() {
                           <span>Total {row.total_dramas}</span>
                         </div>
                       </div>
+
+                      {/* TOP 3 MINI POSTERS (DESKTOP) */}
+                      {row.top_dramas && row.top_dramas.length > 0 && (
+                        <div className="hidden items-center gap-1.5 md:flex">
+                          {[1, 2, 3].map((slot) => {
+                            const fav = row.top_dramas?.find(
+                              (item) => Number(item.rank) === slot
+                            );
+                            const poster = getPosterUrl(fav?.poster_path);
+
+                            return (
+                              <div
+                                key={slot}
+                                title={fav?.title ?? `Top ${slot} kosong`}
+                                className="relative h-12 w-8 shrink-0 overflow-hidden rounded-md border border-white/10 bg-black/30"
+                              >
+                                {poster ? (
+                                  <img
+                                    src={poster}
+                                    alt={fav?.title ?? `Top ${slot}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full items-center justify-center text-[8px] text-white/20">
+                                    {slot}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
 
                       <div className="hidden items-center gap-6 text-right text-xs text-white/45 sm:flex">
                         <div>

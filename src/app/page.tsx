@@ -1374,26 +1374,28 @@ export default function Home() {
               aria-hidden="true"
               viewBox="0 0 420 220"
               preserveAspectRatio="xMaxYMax slice"
-              className="pointer-events-none absolute bottom-0 right-0 h-full w-[68%] opacity-75 sm:w-[56%] lg:w-[48%]"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.25) 18%, rgba(0,0,0,0.8) 42%, black 65%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.25) 18%, rgba(0,0,0,0.8) 42%, black 65%)",
+              }}
+              className="pointer-events-none absolute bottom-0 right-0 h-full w-[78%] opacity-85 sm:w-[66%] lg:w-[56%]"
             >
               <defs>
                 <linearGradient id="namsanTowerGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#f9a8d4" stopOpacity="0.9" />
                   <stop offset="35%" stopColor="#c084fc" stopOpacity="0.5" />
-                  <stop offset="100%" stopColor="#2e1065" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#2e1065" stopOpacity="0.2" />
                 </linearGradient>
                 <linearGradient id="namsanHillGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#581c87" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#0b0614" stopOpacity="0.95" />
+                  <stop offset="0%" stopColor="#581c87" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#0b0614" stopOpacity="0.7" />
                 </linearGradient>
                 <radialGradient id="namsanDeckGlow" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#f472b6" stopOpacity="0.9" />
                   <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
                 </radialGradient>
-                <linearGradient id="namsanFade" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#0b0614" stopOpacity="1" />
-                  <stop offset="28%" stopColor="#0b0614" stopOpacity="0" />
-                </linearGradient>
               </defs>
 
               {/* Soft stars */}
@@ -1476,9 +1478,6 @@ export default function Home() {
                 <circle cx="383" cy="198" r="0.8" />
                 <circle cx="397" cy="198" r="0.8" />
               </g>
-
-              {/* Left soft fade so text stays super readable */}
-              <rect x="0" y="0" width="420" height="220" fill="url(#namsanFade)" />
             </svg>
             <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-xl">

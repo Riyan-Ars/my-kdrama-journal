@@ -908,22 +908,105 @@ export default function Home() {
   }
 
   const displayName = getDisplayUsername(user);
+  const avatarInitial = (displayName[0] || "U").toUpperCase();
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#07040c] text-white">
       {/* CINEMATIC BACKGROUND */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_8%,rgba(190,70,150,0.18),transparent_30%),radial-gradient(circle_at_20%_80%,rgba(95,70,180,0.12),transparent_28%),linear-gradient(135deg,#05030a_0%,#0a0612_50%,#05030a_100%)]" />
-        <div className="absolute -right-32 top-0 h-[520px] w-[520px] rounded-full bg-fuchsia-500/10 blur-[140px]" />
-        <div className="absolute -left-32 bottom-0 h-[420px] w-[420px] rounded-full bg-violet-600/10 blur-[130px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_6%,rgba(217,70,239,0.2),transparent_32%),radial-gradient(circle_at_15%_82%,rgba(124,58,237,0.16),transparent_32%),radial-gradient(circle_at_50%_45%,rgba(244,114,182,0.05),transparent_40%),linear-gradient(135deg,#05030a_0%,#0b0614_50%,#05030a_100%)]" />
+        <div className="absolute -right-32 top-0 h-[540px] w-[540px] rounded-full bg-fuchsia-500/12 blur-[150px]" />
+        <div className="absolute -left-32 bottom-0 h-[440px] w-[440px] rounded-full bg-violet-600/12 blur-[140px]" />
       </div>
 
-      <div className="mx-auto flex min-h-screen w-full max-w-[1500px]">
-        {/* SIDEBAR */}
-        <aside className="hidden w-[245px] shrink-0 border-r border-white/[0.07] px-6 py-8 lg:flex lg:flex-col">
+      {/* MOBILE STICKY HEADER */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#07040c]/80 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-fuchsia-300/25 bg-fuchsia-400/10 shadow-[0_0_20px_rgba(244,114,182,0.18)]">
+              <img
+                src="/logo.png"
+                alt="My K-Drama Journal"
+                className="h-full w-full object-contain p-1"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-[9px] font-semibold tracking-[0.26em] text-white/40">
+                MY K-DRAMA
+              </div>
+              <div className="truncate text-sm font-semibold leading-tight text-fuchsia-300">
+                JOURNAL
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[11px] font-medium text-white/65 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-200"
+            >
+              Keluar
+            </button>
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="rounded-xl bg-gradient-to-r from-fuchsia-300 to-pink-400 px-3.5 py-2 text-[11px] font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.28)] transition active:scale-95"
+            >
+              + Add
+            </button>
+          </div>
+        </div>
+
+        <nav className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {[
+            ["DASHBOARD", "Home"],
+            ["DRAMAS", "Dramas"],
+            ["CALENDAR", "Terbaru Rilis"],
+            ["RATING", "Top Rated"],
+            ["STATS", "Stats"],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setActiveNav(key);
+                setCurrentPage(1);
+
+                if (key === "DASHBOARD") {
+                  setSortMode("RECENT");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } else if (key === "DRAMAS") {
+                  setSortMode("RECENT");
+                  document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else if (key === "CALENDAR") {
+                  setSortMode("RELEASE");
+                  document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else if (key === "RATING") {
+                  setSortMode("RATING");
+                  document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else if (key === "STATS") {
+                  document.getElementById("stats")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition ${
+                activeNav === key
+                  ? "bg-fuchsia-400/20 text-fuchsia-200 ring-1 ring-fuchsia-300/30"
+                  : "bg-white/[0.04] text-white/45 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <div className="mx-auto flex min-h-screen w-full max-w-[1540px]">
+        {/* SIDEBAR (DESKTOP) */}
+        <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 border-r border-white/[0.07] bg-black/20 px-6 py-8 backdrop-blur-sm lg:flex lg:flex-col">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 shadow-[0_0_30px_rgba(244,114,182,0.15)]">
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-fuchsia-300/25 bg-fuchsia-400/10 shadow-[0_0_32px_rgba(244,114,182,0.18)]">
                 <img
                   src="/logo.png"
                   alt="My K-Drama Journal"
@@ -931,14 +1014,14 @@ export default function Home() {
                 />
               </div>
               <div>
-                <div className="text-[13px] font-bold tracking-[0.08em]">MY K-DRAMA</div>
-                <div className="text-[18px] font-semibold text-fuchsia-300">JOURNAL</div>
+                <div className="text-[12px] font-bold tracking-[0.14em] text-white/90">MY K-DRAMA</div>
+                <div className="text-[18px] font-semibold leading-tight text-fuchsia-300">JOURNAL</div>
               </div>
             </div>
             <p className="mt-4 text-[10px] tracking-[0.18em] text-white/30">记录每一部心动的瞬间 ✦</p>
           </div>
 
-          <nav className="mt-12 space-y-2">
+          <nav className="mt-10 space-y-1.5">
             {[
               ["DASHBOARD", "⌂", "Dashboard"],
               ["DRAMAS", "♡", "My Dramas"],
@@ -971,113 +1054,130 @@ export default function Home() {
                 }}
                 className={`flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm transition ${
                   activeNav === key
-                    ? "border border-fuchsia-400/20 bg-gradient-to-r from-fuchsia-500/15 to-transparent text-fuchsia-200 shadow-[0_0_28px_rgba(244,114,182,0.08)]"
+                    ? "border border-fuchsia-400/25 bg-gradient-to-r from-fuchsia-500/20 via-fuchsia-500/10 to-transparent font-medium text-fuchsia-100 shadow-[0_0_28px_rgba(244,114,182,0.1)]"
                     : "border border-transparent text-white/45 hover:border-white/[0.08] hover:bg-white/[0.03] hover:text-white"
                 }`}
               >
-                <span className="mr-3 w-4 text-center">{icon}</span>
+                <span className="mr-3 w-4 text-center text-base leading-none">{icon}</span>
                 {label}
               </button>
             ))}
           </nav>
 
           <div className="mt-auto space-y-3">
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3.5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-400/30 to-violet-500/30 text-sm font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/25">
+                  {avatarInitial}
+                </div>
+                <div className="min-w-0 flex-1">
                   <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
                     Akun
                   </div>
-                  <div className="truncate text-sm font-medium text-fuchsia-200">
+                  <div className="truncate text-sm font-medium text-white">
                     {displayName}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/60 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-200"
+                  className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] text-white/60 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-200"
                 >
                   Keluar
                 </button>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
-              <div className="text-3xl text-fuchsia-300">“</div>
-              <p className="mt-1 text-sm leading-6 text-white/55">Every drama leaves a story, every story stays with us.</p>
-              <div className="mt-5 h-16 rounded-2xl bg-gradient-to-t from-fuchsia-500/10 to-violet-500/5" />
+            <div className="overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="text-2xl leading-none text-fuchsia-300">“</div>
+              <p className="mt-1.5 text-xs leading-5 text-white/50">Every drama leaves a story, every story stays with us.</p>
             </div>
           </div>
         </aside>
 
         {/* MAIN */}
-        <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:px-12 lg:py-10">
-          {/* MOBILE BRAND */}
-          <div className="mb-6 flex items-center justify-between lg:hidden">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 shadow-[0_0_25px_rgba(244,114,182,0.12)]">
-                <img
-                  src="/logo.png"
-                  alt="My K-Drama Journal"
-                  className="h-full w-full object-contain p-1"
-                />
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold tracking-[0.3em] text-white/40">MY K-DRAMA</div>
-                <div className="text-lg font-semibold text-fuchsia-300">JOURNAL</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={handleLogout} className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/60 transition hover:border-red-400/30 hover:text-red-200">Keluar</button>
-              <button type="button" onClick={openAddModal} className="rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.25)]">+ Add</button>
-            </div>
-          </div>
-
+        <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 md:px-10 lg:px-12 lg:py-9">
           {/* HERO */}
-          <section id="dashboard" className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-white/[0.025] px-5 py-7 shadow-2xl sm:px-8 sm:py-9 lg:px-10">
-            <div className="absolute inset-y-0 right-0 w-[58%] bg-[radial-gradient(ellipse_at_center,rgba(151,71,163,0.32),transparent_65%)]" />
-            <div className="absolute bottom-0 right-[7%] h-28 w-40 opacity-30 [clip-path:polygon(0_100%,0_70%,12%_70%,12%_55%,20%_55%,20%_78%,30%_78%,30%_40%,38%_40%,38%_65%,48%_65%,48%_25%,56%_25%,56%_72%,68%_72%,68%_48%,77%_48%,77%_65%,90%_65%,90%_35%,100%_35%,100%_100%)] bg-gradient-to-t from-fuchsia-300/60 to-violet-300/10" />
-            <div className="relative max-w-xl">
-              <p className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/70">MY K-DRAMA JOURNAL</p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Welcome back, <span className="text-fuchsia-300">{displayName}</span>! <span className="text-fuchsia-300">♡</span></h1>
-              <p className="mt-3 max-w-md text-sm leading-6 text-white/45">Track your K-Drama journey and cherish every unforgettable story.</p>
+          <section id="dashboard" className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-fuchsia-500/[0.04] px-5 py-6 shadow-[0_20px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-9 lg:px-10">
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-[62%] bg-[radial-gradient(ellipse_at_center,rgba(192,70,210,0.28),transparent_65%)]" />
+            <div className="pointer-events-none absolute bottom-0 right-[6%] h-24 w-36 opacity-30 [clip-path:polygon(0_100%,0_70%,12%_70%,12%_55%,20%_55%,20%_78%,30%_78%,30%_40%,38%_40%,38%_65%,48%_65%,48%_25%,56%_25%,56%_72%,68%_72%,68%_48%,77%_48%,77%_65%,90%_65%,90%_35%,100%_35%,100%_100%)] bg-gradient-to-t from-fuchsia-300/70 to-violet-300/10 sm:h-28 sm:w-44" />
+            <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-xl">
+                <p className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/80">MY K-DRAMA JOURNAL</p>
+                <h1 className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+                  Welcome back, <span className="bg-gradient-to-r from-fuchsia-300 to-pink-300 bg-clip-text text-transparent">{displayName}</span>! <span className="text-fuchsia-300">♡</span>
+                </h1>
+                <p className="mt-2.5 max-w-md text-xs leading-6 text-white/50 sm:text-sm">
+                  Track your K-Drama journey and cherish every unforgettable story.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+                  <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-emerald-200">
+                    ✓ {completedCount} selesai
+                  </span>
+                  <span className="rounded-full border border-amber-300/20 bg-amber-400/10 px-3 py-1 text-amber-200">
+                    ▶ {watchingCount} sedang ditonton
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="hidden h-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-fuchsia-300 to-pink-400 px-6 text-sm font-semibold text-black shadow-[0_0_32px_rgba(244,114,182,0.28)] transition hover:scale-[1.02] hover:shadow-[0_0_42px_rgba(244,114,182,0.4)] md:inline-flex"
+              >
+                + Add Drama <span className="ml-1.5">✦</span>
+              </button>
             </div>
           </section>
 
           {/* STATS */}
-          <section id="stats" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <section id="stats" className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-4">
             {[
               { label: "Total Dramas", value: dramas.length, icon: "▣", tone: "fuchsia" },
               { label: "Completed", value: completedCount, icon: "✓", tone: "emerald" },
               { label: "Watching", value: watchingCount, icon: "▶", tone: "amber" },
               { label: "Average Rating", value: averageRating, icon: "☆", tone: "violet" },
             ].map((stat) => (
-              <div key={stat.label} className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5 transition hover:-translate-y-0.5 hover:border-fuchsia-300/20">
-                <div className={`mb-4 flex h-10 w-10 items-center justify-center rounded-full border text-sm ${stat.tone === "emerald" ? "border-emerald-300/20 bg-emerald-400/10 text-emerald-300" : stat.tone === "amber" ? "border-amber-300/20 bg-amber-400/10 text-amber-300" : stat.tone === "violet" ? "border-violet-300/20 bg-violet-400/10 text-violet-300" : "border-fuchsia-300/20 bg-fuchsia-400/10 text-fuchsia-300"}`}>
+              <div key={stat.label} className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] p-4 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-fuchsia-300/25 hover:bg-white/[0.045] sm:p-5">
+                <div className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-0 transition group-hover:opacity-100 ${stat.tone === "emerald" ? "bg-emerald-400/25" : stat.tone === "amber" ? "bg-amber-400/25" : stat.tone === "violet" ? "bg-violet-400/25" : "bg-fuchsia-400/25"}`} />
+                <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-2xl border text-sm sm:mb-4 sm:h-10 sm:w-10 ${stat.tone === "emerald" ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-300" : stat.tone === "amber" ? "border-amber-300/25 bg-amber-400/10 text-amber-300" : stat.tone === "violet" ? "border-violet-300/25 bg-violet-400/10 text-violet-300" : "border-fuchsia-300/25 bg-fuchsia-400/10 text-fuchsia-300"}`}>
                   {stat.icon}
                 </div>
-                <div className="text-2xl font-semibold sm:text-3xl">{stat.value}</div>
-                <div className="mt-1 text-[10px] tracking-[0.12em] text-white/35">{stat.label}</div>
+                <div className="text-2xl font-semibold tracking-tight sm:text-3xl">{stat.value}</div>
+                <div className="mt-1 text-[10px] tracking-[0.14em] uppercase text-white/40">{stat.label}</div>
               </div>
             ))}
           </section>
 
           {/* SEARCH / FILTER */}
-          <section className="mt-6 flex flex-col gap-3 xl:flex-row">
+          <section className="mt-5 flex flex-col gap-3 sm:mt-6 xl:flex-row">
             <div className="relative min-w-0 flex-1">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/30">⌕</span>
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base text-white/30">⌕</span>
               <input
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Cari drama favorit kamu..."
-                className="h-14 w-full rounded-2xl border border-white/[0.10] bg-white/[0.025] pl-11 pr-5 text-sm text-white outline-none placeholder:text-white/25 transition focus:border-fuchsia-400/50 focus:bg-fuchsia-400/[0.02] focus:shadow-[0_0_25px_rgba(244,114,182,0.08)]"
+                placeholder="Cari judul drama atau judul Korea..."
+                className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.03] pl-11 pr-10 text-sm text-white outline-none placeholder:text-white/30 transition focus:border-fuchsia-400/55 focus:bg-fuchsia-400/[0.03] focus:shadow-[0_0_25px_rgba(244,114,182,0.1)] sm:h-14"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setCurrentPage(1);
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-white/40 transition hover:bg-white/10 hover:text-white"
+                >
+                  ×
+                </button>
+              )}
             </div>
 
-            <div className="flex shrink-0 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-1">
+            <div className="flex shrink-0 overflow-x-auto rounded-2xl border border-white/[0.09] bg-white/[0.03] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {[
                 ["ALL", "All"],
                 ["WATCHING", "Watching"],
@@ -1090,38 +1190,79 @@ export default function Home() {
                     setFilter(value);
                     setCurrentPage(1);
                   }}
-                  className={`rounded-xl px-4 py-3 text-xs transition sm:px-5 ${filter === value ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_22px_rgba(244,114,182,0.2)]" : "text-white/45 hover:text-white"}`}
+                  className={`flex-1 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-medium transition sm:px-5 sm:py-3 ${filter === value ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_22px_rgba(244,114,182,0.22)]" : "text-white/50 hover:text-white"}`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={openAddModal}
-              className="h-14 shrink-0 rounded-2xl bg-gradient-to-r from-fuchsia-300 to-pink-400 px-6 text-sm font-semibold text-black shadow-[0_0_30px_rgba(244,114,182,0.2)] transition hover:scale-[1.01] hover:shadow-[0_0_40px_rgba(244,114,182,0.3)]"
-            >
-              + Add Drama <span className="ml-1">✦</span>
-            </button>
           </section>
 
-          <div className="mt-6 flex items-center justify-between">
-            <div className="text-sm text-white/40"><span className="font-semibold text-fuchsia-300">{filteredDramas.length}</span> drama ditemukan</div>
-            <div className="hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-2 text-xs text-white/45 sm:block">✦ Terbaru ditambahkan</div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 sm:mt-6">
+            <div className="text-xs text-white/45 sm:text-sm">
+              <span className="font-semibold text-fuchsia-300">{filteredDramas.length}</span> drama ditemukan
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label htmlFor="sortMode" className="text-[11px] text-white/35">
+                Urutkan:
+              </label>
+              <select
+                id="sortMode"
+                value={sortMode}
+                onChange={(event) => {
+                  setSortMode(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className="cursor-pointer rounded-xl border border-white/[0.09] bg-[#120b1b] px-3 py-2 text-xs text-white/75 outline-none transition hover:border-fuchsia-300/30 focus:border-fuchsia-400/50"
+              >
+                <option value="RECENT">Terbaru ditambahkan</option>
+                <option value="RATING">Rating tertinggi</option>
+                <option value="RELEASE">Rilis terbaru</option>
+              </select>
+            </div>
           </div>
 
           {/* DRAMA GRID */}
-          <section id="dramas" className="mt-4 scroll-mt-6">
+          <section id="dramas" className="mt-4 scroll-mt-24">
             {loading ? (
-              <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-16 text-center text-sm text-white/35">Loading drama...</div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025]">
+                    <div className="aspect-[2/3] animate-pulse bg-white/[0.05]" />
+                    <div className="space-y-2.5 p-3.5 sm:p-4">
+                      <div className="h-4 w-3/4 animate-pulse rounded-lg bg-white/[0.06]" />
+                      <div className="h-3 w-1/2 animate-pulse rounded-lg bg-white/[0.04]" />
+                      <div className="h-1.5 w-full animate-pulse rounded-full bg-white/[0.05]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : filteredDramas.length === 0 ? (
-              <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-16 text-center">
-                <div className="text-lg font-medium">Belum ada drama.</div>
-                <button type="button" onClick={openAddModal} className="mt-4 text-sm text-fuchsia-300 underline underline-offset-4">Tambahkan drama pertama</button>
+              <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-16 text-center">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-fuchsia-300/20 bg-fuchsia-400/10 text-xl text-fuchsia-300">
+                  ♡
+                </div>
+                <div className="text-base font-medium text-white sm:text-lg">
+                  {search ? "Drama tidak ditemukan" : "Belum ada drama"}
+                </div>
+                <p className="mt-1 text-xs text-white/40 sm:text-sm">
+                  {search
+                    ? "Coba kata kunci lain atau ubah filter status."
+                    : "Mulai catat K-Drama favorit kamu sekarang."}
+                </p>
+                {!search && (
+                  <button
+                    type="button"
+                    onClick={openAddModal}
+                    className="mt-5 rounded-2xl bg-gradient-to-r from-fuchsia-300 to-pink-400 px-5 py-2.5 text-xs font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.22)] transition hover:brightness-105"
+                  >
+                    + Tambahkan drama pertama
+                  </button>
+                )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4">
                 {paginatedDramas.map((drama) => {
                   const total = Number(drama.total_episodes) || 0;
                   const current = Number(drama.current_episode) || 0;
@@ -1132,50 +1273,125 @@ export default function Home() {
                   const number = inputNumberById.get(drama.id) ?? "-";
 
                   return (
-                    <article key={drama.id} className="group overflow-hidden rounded-3xl border border-white/[0.08] bg-[#110c18]/80 shadow-xl transition duration-300 hover:-translate-y-1 hover:border-fuchsia-300/25 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
-                      <div className="relative aspect-[4/5] overflow-hidden bg-white/[0.03]">
+                    <article
+                      key={drama.id}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#120b1b]/85 shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition duration-300 hover:-translate-y-1 hover:border-fuchsia-300/30 hover:shadow-[0_22px_60px_rgba(217,70,239,0.12)] sm:rounded-3xl"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(drama)}
+                        className="relative aspect-[2/3] w-full overflow-hidden bg-white/[0.03] text-left"
+                      >
                         {poster ? (
-                          <img src={poster} alt={drama.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                          <img
+                            src={poster}
+                            alt={drama.title}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
                         ) : (
-                          <div className="flex h-full items-center justify-center text-xs text-white/20">NO POSTER</div>
+                          <div className="flex h-full items-center justify-center text-[10px] tracking-widest text-white/25">
+                            NO POSTER
+                          </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#100914] via-transparent to-black/10" />
-                        <div className="absolute left-3 top-3 rounded-lg border border-fuchsia-300/20 bg-[#170d1d]/80 px-2.5 py-1 text-[11px] font-semibold text-fuchsia-200 backdrop-blur">#{number}</div>
-                        <div className={`absolute right-3 top-3 rounded-full border px-2.5 py-1 text-[9px] font-bold tracking-wider backdrop-blur ${status === "COMPLETED" ? "border-emerald-300/30 bg-emerald-400/15 text-emerald-300" : "border-amber-300/30 bg-amber-400/15 text-amber-300"}`}>
-                          {status}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#120b1b] via-transparent to-black/20" />
+                        <div className="absolute left-2.5 top-2.5 rounded-lg border border-fuchsia-300/25 bg-[#160b21]/80 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-200 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                          #{number}
                         </div>
-                      </div>
+                        <div
+                          className={`absolute right-2.5 top-2.5 rounded-full border px-2 py-0.5 text-[8px] font-bold tracking-wider backdrop-blur-md sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[9px] ${
+                            status === "COMPLETED"
+                              ? "border-emerald-300/35 bg-emerald-500/20 text-emerald-200"
+                              : "border-amber-300/35 bg-amber-500/20 text-amber-200"
+                          }`}
+                        >
+                          {status === "COMPLETED" ? "DONE" : "WATCHING"}
+                        </div>
+                        {drama.tmdb_rating !== null && drama.tmdb_rating !== undefined && (
+                          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full border border-white/10 bg-black/60 px-2 py-0.5 text-[10px] font-medium text-amber-300 backdrop-blur-md sm:bottom-3 sm:left-3">
+                            <span>★</span>
+                            <span>{drama.tmdb_rating}</span>
+                          </div>
+                        )}
+                      </button>
 
-                      <div className="p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <button type="button" onClick={() => openEditModal(drama)} className="min-w-0 text-left">
-                            <h2 className="truncate text-base font-semibold text-white sm:text-lg">{drama.title}</h2>
-                            {drama.korean_title && <div className="mt-1 truncate text-xs text-white/35">{drama.korean_title}</div>}
+                      <div className="flex flex-1 flex-col p-3 sm:p-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <button type="button" onClick={() => openEditModal(drama)} className="min-w-0 flex-1 text-left">
+                            <h2 className="truncate text-sm font-semibold text-white sm:text-base">{drama.title}</h2>
+                            {drama.korean_title && (
+                              <div className="mt-0.5 truncate text-[11px] text-white/35 sm:text-xs">{drama.korean_title}</div>
+                            )}
                           </button>
-                          <div className="flex shrink-0 gap-1">
-                            <button type="button" onClick={() => openEditModal(drama)} className="rounded-lg px-2 py-1 text-white/35 transition hover:bg-white/5 hover:text-white" title="Edit">⋮</button>
-                            <button type="button" onClick={() => setDeleteId(drama.id)} className="hidden rounded-lg px-2 py-1 text-red-300/40 transition hover:bg-red-400/10 hover:text-red-300 sm:block" title="Delete">×</button>
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(drama)}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-white/40 transition hover:bg-white/[0.08] hover:text-white"
+                              title="Edit"
+                              aria-label={`Edit ${drama.title}`}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteId(drama.id)}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-sm text-red-300/50 transition hover:bg-red-500/15 hover:text-red-300"
+                              title="Delete"
+                              aria-label={`Hapus ${drama.title}`}
+                            >
+                              ×
+                            </button>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-white/45">
-                          <span>◷ {current}/{total || "-"}</span>
-                          <span className="text-amber-300">★ {drama.tmdb_rating ?? "-"}</span>
-                          <span>▣ {formatDate(drama.release_date)}</span>
+                        <div className="mt-2.5 hidden text-[11px] text-white/40 sm:block">
+                          ▣ {formatDate(drama.release_date)}
                         </div>
 
-                        <div className="mt-4">
-                          <div className="mb-2 flex items-center justify-between text-[10px] text-white/35"><span>PROGRESS</span><span>{progress}%</span></div>
+                        <div className="mt-3">
+                          <div className="mb-1.5 flex items-center justify-between text-[10px] text-white/40">
+                            <span>PROGRESS</span>
+                            <span className="font-medium text-fuchsia-200">{progress}%</span>
+                          </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                            <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.5)] transition-all" style={{ width: `${progress}%` }} />
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.45)] transition-all duration-300"
+                              style={{ width: `${progress}%` }}
+                            />
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center gap-2">
-                          <button type="button" disabled={current <= 0} onClick={() => updateEpisode(drama, current - 1)} className="h-8 w-8 rounded-full border border-white/[0.10] text-xs text-white/50 transition hover:border-fuchsia-300/30 hover:text-white disabled:opacity-20">−</button>
-                          <button type="button" disabled={total > 0 && current >= total} onClick={() => updateEpisode(drama, current + 1)} className="h-8 w-8 rounded-full border border-white/[0.10] text-xs text-white/50 transition hover:border-fuchsia-300/30 hover:text-white disabled:opacity-20">+</button>
-                          <div className="ml-auto flex flex-wrap justify-end gap-1">
-                            {genres.slice(0, 3).map((genre) => <span key={genre} className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[9px] text-white/45">{genre}</span>)}
+                        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                          <div className="inline-flex items-center overflow-hidden rounded-full border border-white/[0.12] bg-white/[0.03]">
+                            <button
+                              type="button"
+                              disabled={current <= 0}
+                              onClick={() => updateEpisode(drama, current - 1)}
+                              className="flex h-7 w-7 items-center justify-center text-xs text-white/60 transition hover:bg-fuchsia-400/15 hover:text-white disabled:opacity-25"
+                              aria-label="Kurangi episode"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-[42px] px-1.5 text-center text-[10px] font-medium text-white/80 sm:text-[11px]">
+                              {current}/{total || "-"}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={total > 0 && current >= total}
+                              onClick={() => updateEpisode(drama, current + 1)}
+                              className="flex h-7 w-7 items-center justify-center text-xs text-white/60 transition hover:bg-fuchsia-400/15 hover:text-white disabled:opacity-25"
+                              aria-label="Tambah episode"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <div className="hidden flex-wrap justify-end gap-1 sm:flex">
+                            {genres.slice(0, 2).map((genre) => (
+                              <span key={genre} className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[9px] text-white/45">
+                                {genre}
+                              </span>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -1189,13 +1405,13 @@ export default function Home() {
           {/* PAGINATION */}
           {filteredDramas.length > ITEMS_PER_PAGE && (
             <nav aria-label="Pagination" className="mt-8 flex flex-wrap items-center justify-center gap-2">
-              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 py-2 text-xs text-white/50 transition hover:border-fuchsia-300/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">←</button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="rounded-xl border border-white/[0.09] bg-white/[0.03] px-4 py-2 text-xs text-white/55 transition hover:border-fuchsia-300/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">←</button>
               {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                <button key={page} type="button" onClick={() => setCurrentPage(page)} className={`h-9 min-w-9 rounded-xl px-3 text-xs transition ${currentPage === page ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.2)]" : "border border-white/[0.09] bg-white/[0.025] text-white/45 hover:text-white"}`}>
+                <button key={page} type="button" onClick={() => setCurrentPage(page)} className={`h-9 min-w-9 rounded-xl px-3 text-xs transition ${currentPage === page ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.22)]" : "border border-white/[0.09] bg-white/[0.03] text-white/45 hover:text-white"}`}>
                   {page}
                 </button>
               ))}
-              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages} className="rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 py-2 text-xs text-white/50 transition hover:border-fuchsia-300/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">→</button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages} className="rounded-xl border border-white/[0.09] bg-white/[0.03] px-4 py-2 text-xs text-white/55 transition hover:border-fuchsia-300/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">→</button>
             </nav>
           )}
         </div>
@@ -1205,33 +1421,34 @@ export default function Home() {
       ======================================== */}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-4">
 
-          <div className="flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border border-white/15 bg-[#0b0b0d] shadow-2xl">
+          <div className="flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border border-white/[0.12] bg-[#110a1a] shadow-[0_25px_90px_rgba(0,0,0,0.65)]">
 
             {/* MODAL HEADER */}
 
-            <div className="shrink-0 border-b border-white/10 bg-[#0b0b0d] px-7 py-6">
+            <div className="relative shrink-0 border-b border-white/[0.09] bg-[#110a1a] px-5 py-5 pr-16 sm:px-7 sm:py-6">
               <button
                 type="button"
                 onClick={closeModal}
-                className="absolute right-6 top-6 h-9 w-9 rounded-full border border-white/10 text-white/40 hover:text-white"
+                aria-label="Tutup modal"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-lg text-white/50 transition hover:border-fuchsia-300/30 hover:text-white sm:right-6 sm:top-5"
               >
                 ×
               </button>
 
-              <div className="text-[10px] tracking-[0.35em] text-white/30">
+              <div className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/70">
                 MY K-DRAMA JOURNAL
               </div>
 
-              <h2 className="mt-2 text-2xl font-semibold">
+              <h2 className="mt-1.5 text-xl font-semibold sm:text-2xl">
                 {editingDrama
                   ? "Edit Drama"
                   : "Add Drama"}
               </h2>
 
               {!editingDrama && (
-                <p className="mt-2 text-sm text-white/35">
+                <p className="mt-1.5 text-xs text-white/40 sm:text-sm">
                   Cari drama dari TMDB lalu tambahkan ke journal.
                 </p>
               )}
@@ -1241,7 +1458,7 @@ export default function Home() {
 
             <div className="overflow-y-auto">
 
-              <div className="space-y-6 p-7">
+              <div className="space-y-6 p-5 sm:p-7">
 
                 {/* ==================================
                     TMDB SEARCH — ONLY ADD MODE
@@ -1281,7 +1498,7 @@ export default function Home() {
                         disabled={
                           tmdbLoading
                         }
-                        className="shrink-0 rounded-2xl bg-white px-6 text-sm font-medium text-black disabled:opacity-50"
+                        className="shrink-0 rounded-2xl bg-gradient-to-r from-fuchsia-300 to-pink-400 px-5 text-sm font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.2)] transition hover:brightness-105 disabled:opacity-50 sm:px-6"
                       >
                         {tmdbLoading
                           ? "..."
@@ -1755,7 +1972,7 @@ export default function Home() {
                     type="button"
                     onClick={closeModal}
                     disabled={saving}
-                    className="flex-1 rounded-2xl border border-white/15 py-3 text-sm text-white/60 hover:text-white disabled:opacity-50"
+                    className="flex-1 rounded-2xl border border-white/12 bg-white/[0.03] py-3 text-sm font-medium text-white/65 transition hover:border-white/25 hover:text-white disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1770,7 +1987,7 @@ export default function Home() {
                       (!editingDrama &&
                         !form.title.trim())
                     }
-                    className="flex-1 rounded-2xl bg-white py-3 text-sm font-medium text-black disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex-1 rounded-2xl bg-gradient-to-r from-fuchsia-300 to-pink-400 py-3 text-sm font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.22)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving
                       ? "Saving..."
@@ -1790,27 +2007,30 @@ export default function Home() {
       ======================================== */}
 
       {deleteId !== null && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-5 backdrop-blur-md">
-          <div className="w-full max-w-[420px] rounded-[28px] border border-white/15 bg-[#0b0b0d] p-7">
-            <h2 className="text-lg font-semibold">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-5 backdrop-blur-md">
+          <div className="w-full max-w-[420px] rounded-[28px] border border-white/[0.12] bg-[#110a1a] p-6 shadow-[0_25px_90px_rgba(0,0,0,0.65)] sm:p-7">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-lg text-red-300">
+              ×
+            </div>
+            <h2 className="text-lg font-semibold text-white">
               Hapus drama?
             </h2>
 
-            <p className="mt-3 text-sm leading-6 text-white/40">
+            <p className="mt-2 text-sm leading-6 text-white/45">
               Drama ini akan dihapus dari
-              journal. Tindakan ini tidak bisa
+              journal kamu. Tindakan ini tidak bisa
               dibatalkan.
             </p>
 
-            <div className="mt-7 flex gap-3">
+            <div className="mt-6 flex gap-3">
               <button
                 type="button"
                 onClick={() =>
                   setDeleteId(null)
                 }
-                className="flex-1 rounded-2xl border border-white/15 py-3 text-sm text-white/60"
+                className="flex-1 rounded-2xl border border-white/12 bg-white/[0.03] py-3 text-sm font-medium text-white/65 transition hover:border-white/25 hover:text-white"
               >
-                Cancel
+                Batal
               </button>
 
               <button
@@ -1818,9 +2038,9 @@ export default function Home() {
                 onClick={
                   handleDeleteDrama
                 }
-                className="flex-1 rounded-2xl bg-red-500 py-3 text-sm font-medium text-white"
+                className="flex-1 rounded-2xl bg-red-500 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(239,68,68,0.25)] transition hover:bg-red-400"
               >
-                Delete
+                Hapus
               </button>
             </div>
           </div>
@@ -1836,24 +2056,31 @@ export default function Home() {
           width: 100%;
           height: 48px;
           border-radius: 14px;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          background: rgba(255, 255, 255, 0.025);
+          border: 1px solid rgba(255, 255, 255, 0.11);
+          background: rgba(255, 255, 255, 0.035);
           padding: 0 16px;
           color: white;
           font-size: 14px;
           outline: none;
+          transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        .input:hover {
+          border-color: rgba(255, 255, 255, 0.22);
         }
 
         .input:focus {
-          border-color: rgba(255, 255, 255, 0.4);
+          border-color: rgba(244, 114, 182, 0.55);
+          background: rgba(244, 114, 182, 0.03);
+          box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.1);
         }
 
         .input::placeholder {
-          color: rgba(255, 255, 255, 0.2);
+          color: rgba(255, 255, 255, 0.24);
         }
 
         .input option {
-          background: #0b0b0d;
+          background: #120b1b;
           color: white;
         }
 
@@ -1861,7 +2088,8 @@ export default function Home() {
           display: block;
           margin-bottom: 8px;
           font-size: 12px;
-          color: rgba(255, 255, 255, 0.6);
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.65);
         }
       `}</style>
     </main>

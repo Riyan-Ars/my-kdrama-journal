@@ -16,6 +16,7 @@ type TopDramaItem = {
 type LeaderboardRow = {
   user_id: string;
   username: string;
+  avatar_url?: string | null;
   completed_count: number;
   watching_count: number;
   total_dramas: number;
@@ -327,9 +328,17 @@ export default function LeaderboardPage() {
                       </span>
 
                       <div
-                        className={`mt-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-bold ring-2 sm:h-16 sm:w-16 ${style.avatar}`}
+                        className={`mt-4 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br text-xl font-bold ring-2 sm:h-16 sm:w-16 ${style.avatar}`}
                       >
-                        {initial}
+                        {row.avatar_url ? (
+                          <img
+                            src={row.avatar_url}
+                            alt={row.username}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          initial
+                        )}
                       </div>
 
                       <div className="mt-3 flex items-center gap-1.5">
@@ -441,8 +450,16 @@ export default function LeaderboardPage() {
                         #{rank}
                       </div>
 
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-400/25 to-violet-500/25 text-sm font-semibold text-fuchsia-100 ring-1 ring-white/10">
-                        {initial}
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-fuchsia-400/25 to-violet-500/25 text-sm font-semibold text-fuchsia-100 ring-1 ring-white/10">
+                        {row.avatar_url ? (
+                          <img
+                            src={row.avatar_url}
+                            alt={row.username}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          initial
+                        )}
                       </div>
 
                       <div className="min-w-0 flex-1">

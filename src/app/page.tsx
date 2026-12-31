@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-import { getDisplayUsername } from "../lib/auth";
+import {
+  getAvatarUrl,
+  getDisplayUsername,
+  resizeAvatarToBlob,
+} from "../lib/auth";
 
 type Drama = {
   id: number;
@@ -202,6 +206,14 @@ export default function Home() {
 
   /*
    * ========================================
+   * PROFILE PHOTO (AVATAR) UPLOAD
+   * ========================================
+   */
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
+  /*
+   * ========================================
    * TMDB SEARCH
    * ========================================
    */
@@ -273,6 +285,67 @@ export default function Home() {
     setUser(null);
     setDramas([]);
     router.replace("/login");
+  }
+
+  async function handleAvatarChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file || !user) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("File harus berupa gambar (JPG, PNG, WebP, dll).");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Ukuran gambar maksimal 5 MB.");
+      return;
+    }
+
+    setAvatarUploading(true);
+
+    try {
+      const resizedBlob = await resizeAvatarToBlob(file, 256);
+      const filePath = `${user.id}/avatar.jpg`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, resizedBlob, {
+          contentType: "image/jpeg",
+          upsert: true,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
+
+      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+      const { data: updatedUserData, error: updateError } =
+        await supabase.auth.updateUser({
+          data: { avatar_url: publicUrl },
+        });
+
+      if (updateError) throw updateError;
+
+      if (updatedUserData.user) {
+        setUser(updatedUserData.user);
+      }
+    } catch (error: any) {
+      console.error("Avatar upload error:", error);
+      alert(
+        `Gagal mengunggah foto profil:\n${
+          error?.message ?? "Pastikan migrasi 004_avatars.sql sudah dijalankan."
+        }`
+      );
+    } finally {
+      setAvatarUploading(false);
+    }
   }
 
   /*
@@ -1039,9 +1112,18 @@ export default function Home() {
 
   const displayName = getDisplayUsername(user);
   const avatarInitial = (displayName[0] || "U").toUpperCase();
+  const avatarUrl = getAvatarUrl(user);
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#07040c] text-white">
+      {/* Hidden shared file input for profile photo upload */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarChange}
+        className="hidden"
+      />
       {/* CINEMATIC BACKGROUND */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_6%,rgba(217,70,239,0.2),transparent_32%),radial-gradient(circle_at_15%_82%,rgba(124,58,237,0.16),transparent_32%),radial-gradient(circle_at_50%_45%,rgba(244,114,182,0.05),transparent_40%),linear-gradient(135deg,#05030a_0%,#0b0614_50%,#05030a_100%)]" />
@@ -1071,6 +1153,29 @@ export default function Home() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={avatarUploading}
+              title="Ganti foto profil"
+              aria-label="Ganti foto profil"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-fuchsia-400/30 to-violet-500/30 text-xs font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/30 transition hover:ring-fuchsia-300/60 disabled:opacity-50"
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={displayName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                avatarInitial
+              )}
+              {avatarUploading && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px]">
+                  …
+                </span>
+              )}
+            </button>
             <button
               type="button"
               onClick={handleLogout}
@@ -1212,9 +1317,27 @@ export default function Home() {
           <div className="mt-auto space-y-3">
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-400/30 to-violet-500/30 text-sm font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/25">
-                  {avatarInitial}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={avatarUploading}
+                  title="Klik untuk ganti foto profil"
+                  aria-label="Ganti foto profil"
+                  className="group/avatar relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-fuchsia-400/30 to-violet-500/30 text-sm font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/25 transition hover:ring-fuchsia-300/60 disabled:opacity-50"
+                >
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    avatarInitial
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[10px] opacity-0 transition group-hover/avatar:opacity-100">
+                    {avatarUploading ? "…" : "📷"}
+                  </span>
+                </button>
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
                     Akun

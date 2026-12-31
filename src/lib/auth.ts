@@ -47,3 +47,58 @@ export function getDisplayUsername(user: User | null | undefined): string {
 
   return "User";
 }
+
+export function getAvatarUrl(user: User | null | undefined): string | null {
+  if (!user) return null;
+
+  const url = user.user_metadata?.avatar_url;
+  if (typeof url === "string" && url.trim()) {
+    return url.trim();
+  }
+
+  return null;
+}
+
+export async function resizeAvatarToBlob(
+  file: File,
+  size = 256
+): Promise<Blob> {
+  const objectUrl = URL.createObjectURL(file);
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      image.src = objectUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Browser tidak mendukung pemrosesan gambar.");
+    }
+
+    // Center-crop square
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const sx = (img.naturalWidth - side) / 2;
+    const sy = (img.naturalHeight - side) / 2;
+
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, "image/jpeg", 0.85);
+    });
+
+    if (!blob) {
+      throw new Error("Gagal mengonversi foto profil.");
+    }
+
+    return blob;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}

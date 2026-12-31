@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 
-const INTERNAL_EMAIL_DOMAIN = "kdrama-journal.local";
+const INTERNAL_EMAIL_DOMAIN = "kdrama-journal.app";
 const USERNAME_REGEX = /^[a-z0-9._-]+$/;
 
 export function normalizeUsername(raw: string): string {

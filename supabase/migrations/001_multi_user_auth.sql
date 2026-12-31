@@ -51,7 +51,7 @@ create policy "Users can delete own dramas"
 -- set user_id = (
 --   select id
 --   from auth.users
---   where email = 'riyan@kdrama-journal.local'
+--   where email = 'riyan@kdrama-journal.app'
 --   limit 1
 -- )
 -- where user_id is null;

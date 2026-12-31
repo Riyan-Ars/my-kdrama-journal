@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 const STATUS_OPTIONS = [
@@ -18,6 +19,8 @@ const STATUS_OPTIONS = [
 
 export default function AddDramaPage() {
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   const [form, setForm] = useState({
     title: "",
@@ -33,6 +36,27 @@ export default function AddDramaPage() {
   });
 
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+
+      if (!session?.user) {
+        setAuthLoading(false);
+        router.replace("/login");
+        return;
+      }
+
+      setUser(session.user);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -55,10 +79,16 @@ export default function AddDramaPage() {
       return;
     }
 
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+
     setSaving(true);
 
     try {
       const { error } = await supabase.from("dramas").insert({
+        user_id: user.id,
         title: form.title.trim(),
 
         korean_title: form.korean_title.trim() || null,
@@ -116,6 +146,14 @@ export default function AddDramaPage() {
       setSaving(false);
     }
   };
+
+  if (authLoading || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-black text-white">
+        <div className="text-sm text-zinc-400">Memeriksa sesi...</div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-black text-white">

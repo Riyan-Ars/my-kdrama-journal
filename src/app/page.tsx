@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { getDisplayUsername } from "../lib/auth";
 
 type Drama = {
   id: number;
@@ -131,6 +134,10 @@ function statusClass(status: string) {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
   const [dramas, setDramas] = useState<Drama[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -177,16 +184,70 @@ export default function Home() {
 
   /*
    * ========================================
+   * AUTH SESSION
+   * ========================================
+   */
+
+  useEffect(() => {
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+
+      if (!session?.user) {
+        setUser(null);
+        setAuthLoading(false);
+        router.replace("/login");
+        return;
+      }
+
+      setUser(session.user);
+      setAuthLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+
+      if (!session?.user) {
+        setUser(null);
+        setDramas([]);
+        setAuthLoading(false);
+        router.replace("/login");
+        return;
+      }
+
+      setUser(session.user);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router]);
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setUser(null);
+    setDramas([]);
+    router.replace("/login");
+  }
+
+  /*
+   * ========================================
    * FETCH DRAMAS
    * ========================================
    */
 
-  async function fetchDramas() {
+  async function fetchDramas(userId: string) {
     setLoading(true);
 
     const { data, error } = await supabase
       .from("dramas")
       .select("*")
+      .eq("user_id", userId)
       .order("id", { ascending: true });
 
     if (error) {
@@ -205,8 +266,9 @@ export default function Home() {
   }
 
   useEffect(() => {
-    fetchDramas();
-  }, []);
+    if (!user?.id) return;
+    fetchDramas(user.id);
+  }, [user?.id]);
 
   /*
    * ========================================
@@ -616,6 +678,12 @@ export default function Home() {
 
     setSaving(true);
 
+    if (!user) {
+      setSaving(false);
+      router.replace("/login");
+      return;
+    }
+
     try {
       if (editingDrama) {
         const { data, error } =
@@ -623,6 +691,7 @@ export default function Home() {
             .from("dramas")
             .update(payload)
             .eq("id", editingDrama.id)
+            .eq("user_id", user.id)
             .select()
             .single();
 
@@ -647,7 +716,7 @@ export default function Home() {
         const { data, error } =
           await supabase
             .from("dramas")
-            .insert(payload)
+            .insert({ ...payload, user_id: user.id })
             .select()
             .single();
 
@@ -747,13 +816,16 @@ export default function Home() {
       )
     );
 
+    if (!user) return;
+
     const { error } = await supabase
       .from("dramas")
       .update({
         current_episode: episode,
         status: newStatus,
       })
-      .eq("id", drama.id);
+      .eq("id", drama.id)
+      .eq("user_id", user.id);
 
     if (error) {
       console.error(
@@ -787,7 +859,7 @@ export default function Home() {
    */
 
   async function handleDeleteDrama() {
-    if (deleteId === null) return;
+    if (deleteId === null || !user) return;
 
     const targetId = deleteId;
 
@@ -804,7 +876,8 @@ export default function Home() {
     const { error } = await supabase
       .from("dramas")
       .delete()
-      .eq("id", targetId);
+      .eq("id", targetId)
+      .eq("user_id", user.id);
 
     if (error) {
       console.error(
@@ -825,6 +898,16 @@ export default function Home() {
    * RENDER
    * ========================================
    */
+
+  if (authLoading || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#07040c] text-white">
+        <div className="text-sm text-white/40">Memeriksa sesi...</div>
+      </main>
+    );
+  }
+
+  const displayName = getDisplayUsername(user);
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#07040c] text-white">
@@ -898,10 +981,32 @@ export default function Home() {
             ))}
           </nav>
 
-          <div className="mt-auto overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="text-3xl text-fuchsia-300">“</div>
-            <p className="mt-1 text-sm leading-6 text-white/55">Every drama leaves a story, every story stays with us.</p>
-            <div className="mt-5 h-16 rounded-2xl bg-gradient-to-t from-fuchsia-500/10 to-violet-500/5" />
+          <div className="mt-auto space-y-3">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
+                    Akun
+                  </div>
+                  <div className="truncate text-sm font-medium text-fuchsia-200">
+                    {displayName}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/60 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-200"
+                >
+                  Keluar
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5">
+              <div className="text-3xl text-fuchsia-300">“</div>
+              <p className="mt-1 text-sm leading-6 text-white/55">Every drama leaves a story, every story stays with us.</p>
+              <div className="mt-5 h-16 rounded-2xl bg-gradient-to-t from-fuchsia-500/10 to-violet-500/5" />
+            </div>
           </div>
         </aside>
 
@@ -922,7 +1027,10 @@ export default function Home() {
                 <div className="text-lg font-semibold text-fuchsia-300">JOURNAL</div>
               </div>
             </div>
-            <button type="button" onClick={openAddModal} className="rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.25)]">+ Add</button>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={handleLogout} className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/60 transition hover:border-red-400/30 hover:text-red-200">Keluar</button>
+              <button type="button" onClick={openAddModal} className="rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-black shadow-[0_0_24px_rgba(244,114,182,0.25)]">+ Add</button>
+            </div>
           </div>
 
           {/* HERO */}
@@ -931,7 +1039,7 @@ export default function Home() {
             <div className="absolute bottom-0 right-[7%] h-28 w-40 opacity-30 [clip-path:polygon(0_100%,0_70%,12%_70%,12%_55%,20%_55%,20%_78%,30%_78%,30%_40%,38%_40%,38%_65%,48%_65%,48%_25%,56%_25%,56%_72%,68%_72%,68%_48%,77%_48%,77%_65%,90%_65%,90%_35%,100%_35%,100%_100%)] bg-gradient-to-t from-fuchsia-300/60 to-violet-300/10" />
             <div className="relative max-w-xl">
               <p className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/70">MY K-DRAMA JOURNAL</p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Welcome back! <span className="text-fuchsia-300">♡</span></h1>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Welcome back, <span className="text-fuchsia-300">{displayName}</span>! <span className="text-fuchsia-300">♡</span></h1>
               <p className="mt-3 max-w-md text-sm leading-6 text-white/45">Track your K-Drama journey and cherish every unforgettable story.</p>
             </div>
           </section>

@@ -1028,6 +1028,13 @@ export default function Home() {
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => router.push("/leaderboard")}
+            className="shrink-0 rounded-full bg-amber-400/15 px-3.5 py-1.5 text-[11px] font-medium text-amber-200 ring-1 ring-amber-300/25 transition hover:bg-amber-400/25"
+          >
+            🏆 Rank
+          </button>
         </nav>
       </header>
 
@@ -1092,6 +1099,14 @@ export default function Home() {
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => router.push("/leaderboard")}
+              className="flex w-full items-center rounded-2xl border border-amber-300/20 bg-amber-400/[0.07] px-4 py-3 text-left text-sm font-medium text-amber-200 transition hover:border-amber-300/40 hover:bg-amber-400/[0.12]"
+            >
+              <span className="mr-3 w-4 text-center text-base leading-none">🏆</span>
+              Leaderboard
+            </button>
           </nav>
 
           <div className="mt-auto space-y-3">

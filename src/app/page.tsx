@@ -1380,7 +1380,7 @@ export default function Home() {
                 WebkitMaskImage:
                   "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.25) 18%, rgba(0,0,0,0.8) 42%, black 65%)",
               }}
-              className="pointer-events-none absolute bottom-0 right-0 h-full w-[78%] opacity-85 sm:w-[66%] lg:w-[56%]"
+              className="pointer-events-none absolute bottom-0 right-0 h-[78%] w-[68%] opacity-25 sm:h-full sm:w-[64%] sm:opacity-70 lg:w-[56%] lg:opacity-85"
             >
               <defs>
                 <linearGradient id="namsanTowerGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1479,7 +1479,7 @@ export default function Home() {
                 <circle cx="397" cy="198" r="0.8" />
               </g>
             </svg>
-            <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-xl">
                 <p className="text-[10px] font-semibold tracking-[0.35em] text-fuchsia-300/80">MY K-DRAMA JOURNAL</p>
                 <h1 className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-4xl lg:text-[44px] lg:leading-[1.12]">

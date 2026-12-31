@@ -133,6 +133,36 @@ function statusClass(status: string) {
   return "border-white/20 text-white/55";
 }
 
+function getPaginationItems(
+  current: number,
+  total: number
+): (number | "...")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+
+  const items: (number | "...")[] = [1];
+
+  if (current > 3) {
+    items.push("...");
+  }
+
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  for (let page = start; page <= end; page++) {
+    items.push(page);
+  }
+
+  if (current < total - 2) {
+    items.push("...");
+  }
+
+  items.push(total);
+
+  return items;
+}
+
 export default function Home() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -1404,14 +1434,70 @@ export default function Home() {
 
           {/* PAGINATION */}
           {filteredDramas.length > ITEMS_PER_PAGE && (
-            <nav aria-label="Pagination" className="mt-8 flex flex-wrap items-center justify-center gap-2">
-              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="rounded-xl border border-white/[0.09] bg-white/[0.03] px-4 py-2 text-xs text-white/55 transition hover:border-fuchsia-300/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">←</button>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                <button key={page} type="button" onClick={() => setCurrentPage(page)} className={`h-9 min-w-9 rounded-xl px-3 text-xs transition ${currentPage === page ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.22)]" : "border border-white/[0.09] bg-white/[0.03] text-white/45 hover:text-white"}`}>
-                  {page}
+            <nav aria-label="Pagination" className="mt-8 flex flex-col items-center gap-3">
+              <div className="inline-flex max-w-full items-center gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-1.5 backdrop-blur-md sm:gap-1.5 sm:p-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentPage((page) => Math.max(1, page - 1));
+                    document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  disabled={currentPage === 1}
+                  aria-label="Halaman sebelumnya"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.03] text-xs text-white/60 transition hover:border-fuchsia-300/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 sm:w-auto sm:px-3.5"
+                >
+                  <span>←</span>
+                  <span className="ml-1.5 hidden sm:inline">Prev</span>
                 </button>
-              ))}
-              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages} className="rounded-xl border border-white/[0.09] bg-white/[0.03] px-4 py-2 text-xs text-white/55 transition hover:border-fuchsia-300/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-20">→</button>
+
+                <div className="flex items-center gap-1">
+                  {getPaginationItems(currentPage, totalPages).map((item, index) =>
+                    item === "..." ? (
+                      <span
+                        key={`dots-${index}`}
+                        className="flex h-9 w-6 select-none items-center justify-center text-xs text-white/30 sm:w-8"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => {
+                          setCurrentPage(item);
+                          document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                        aria-current={currentPage === item ? "page" : undefined}
+                        className={`h-9 min-w-9 rounded-xl px-2.5 text-xs transition ${
+                          currentPage === item
+                            ? "bg-gradient-to-r from-fuchsia-300 to-pink-400 font-semibold text-black shadow-[0_0_20px_rgba(244,114,182,0.28)]"
+                            : "text-white/50 hover:bg-white/[0.06] hover:text-white"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentPage((page) => Math.min(totalPages, page + 1));
+                    document.getElementById("dramas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  disabled={currentPage === totalPages}
+                  aria-label="Halaman berikutnya"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.03] text-xs text-white/60 transition hover:border-fuchsia-300/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 sm:w-auto sm:px-3.5"
+                >
+                  <span className="mr-1.5 hidden sm:inline">Next</span>
+                  <span>→</span>
+                </button>
+              </div>
+
+              <div className="text-[11px] text-white/35">
+                Halaman <span className="font-medium text-fuchsia-200">{currentPage}</span> dari {totalPages}
+              </div>
             </nav>
           )}
         </div>
